@@ -5,7 +5,7 @@ A super simple FastAPI application that allows students to view and sign up
 for extracurricular activities at Mergington High School.
 """
 
-from fastapi import FastAPI, HTTPException, Response
+from fastapi import FastAPI, HTTPException, Query, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import RedirectResponse
 import os
@@ -84,9 +84,31 @@ def root():
 
 
 @app.get("/activities")
-def get_activities(response: Response):
+def get_activities(
+    response: Response,
+    page: int | None = Query(default=None, ge=1),
+    page_size: int | None = Query(default=None, ge=1, le=100),
+):
     response.headers["Cache-Control"] = "no-store"
-    return activities
+    if page is None and page_size is None:
+        return activities
+
+    current_page = page if page is not None else 1
+    current_page_size = page_size if page_size is not None else 10
+    total = len(activities)
+    pages = (total + current_page_size - 1) // current_page_size if total else 0
+    start = (current_page - 1) * current_page_size
+    page_activities = dict(
+        list(activities.items())[start : start + current_page_size]
+    )
+
+    return {
+        "activities": page_activities,
+        "page": current_page,
+        "page_size": current_page_size,
+        "total": total,
+        "pages": pages,
+    }
 
 
 @app.post("/activities/{activity_name}/signup")
