@@ -7,7 +7,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // Function to fetch activities from API
   async function fetchActivities() {
     try {
-      const response = await fetch("/activities");
+      const response = await fetch("/activities", { cache: "no-store" });
       const activities = await response.json();
 
       // Clear loading message
@@ -38,18 +38,19 @@ document.addEventListener("DOMContentLoaded", () => {
           participantList.appendChild(emptyState);
         } else {
           details.participants.forEach((email) => {
+            const displayEmail = email.toLowerCase();
             const participant = document.createElement("li");
             participant.className = "participant-item";
 
             const participantEmail = document.createElement("span");
             participantEmail.className = "participant-email";
-            participantEmail.textContent = email;
+            participantEmail.textContent = displayEmail;
 
             const deleteButton = document.createElement("button");
             deleteButton.type = "button";
             deleteButton.className = "participant-delete";
-            deleteButton.setAttribute("aria-label", `Unregister ${email} from ${name}`);
-            deleteButton.title = `Unregister ${email}`;
+            deleteButton.setAttribute("aria-label", `Unregister ${displayEmail} from ${name}`);
+            deleteButton.title = `Unregister ${displayEmail}`;
             deleteButton.innerHTML = `
               <svg aria-hidden="true" viewBox="0 0 24 24" focusable="false">
                 <path d="M9 3h6l1 2h5v2H3V5h5l1-2Zm-3 6h12l-1 12H7L6 9Zm3 2v8h2v-8H9Zm4 0v8h2v-8h-2Z" />
